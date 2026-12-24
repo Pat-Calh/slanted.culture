@@ -1,17 +1,59 @@
-export default function ShopGallery() {
+"use client";
+import { useState, useContext, useEffect } from "react";
+import { Add } from "../NavBar";
+import { frames, photo, price, sizes } from "../catalog";
+export default function Shop() {
+  const add = useContext(Add),
+    [i, set] = useState(0),
+    [s, size] = useState(0);
+  useEffect(() => {
+    const id = Number(new URLSearchParams(location.search).get("print"));
+    if (frames[id]) set(id);
+  }, []);
+  const f = frames[i];
   return (
-    <section className="py-12">
-      <h2 className="text-4xl font-bold mb-8 text-center uppercase">Shop / Gallery</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
-        {/* Placeholder product/art cards */}
-        {[1,2,3,4,5,6].map(i => (
-          <div key={i} className="bg-white/10 rounded-lg shadow-lg overflow-hidden flex flex-col items-center p-6">
-            <div className="w-full h-48 bg-white/20 mb-4 rounded-md" />
-            <h3 className="text-xl font-semibold mb-2">Artwork/Product {i}</h3>
-            <p className="text-white/70 mb-4">Short description goes here.</p>
-            <button className="px-4 py-2 bg-white text-black font-bold rounded hover:bg-accent transition">View</button>
+    <section className="wrap">
+      <small>Print shop / Volume 01</small>
+      <div className="product">
+        <div>
+          <a href={photo(i)} target="_blank" rel="noreferrer">
+            <img src={photo(i)} alt={f.alt} />
+          </a>
+          <div className="thumbs">
+            {frames.map((v, n) => (
+              <button
+                key={n}
+                aria-label={v.title}
+                aria-pressed={i === n}
+                onClick={() => set(n)}
+              >
+                <img src={photo(n)} alt="" />
+              </button>
+            ))}
           </div>
-        ))}
+        </div>
+        <div>
+          <small>
+            0{i + 1} / {f.tag}
+          </small>
+          <h1>{f.title}</h1>
+          <p>{f.copy}</p>
+          <p>Unframed matte print · White border</p>
+          <label>
+            Print size
+            <select value={s} onChange={(e) => size(Number(e.target.value))}>
+              {sizes.map((v, n) => (
+                <option key={v} value={n}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button className="cta" onClick={() => add(i + "-" + s)}>
+            Add to bag · ${price(s)} ↗
+          </button>
+          <p>Demo store · USD · No real orders</p>
+        </div>
       </div>
     </section>
   );
