@@ -30,3 +30,55 @@ export const frames = [
 export const sizes = ["12 × 18 in", "16 × 24 in"];
 export const price = (i: number) => (i ? 55 : 35);
 export const photo = (i: number) => "/frame" + i + ".jpg";
+
+export const merch = [
+  {
+    title: "Logo Tee",
+    tag: "Apparel",
+    alt: "Black tee with large Slanted Culture back print at a car meet",
+    copy: "Heavyweight black tee. Full back logo print.",
+    price: 35,
+    photo: "/tee-lifestyle.png",
+  },
+  {
+    title: "Logo Stickers",
+    tag: "Stickers",
+    alt: "Stack of die-cut Slanted Culture logo stickers",
+    copy: "Die-cut vinyl stickers. Pack of 3.",
+    price: 8,
+    photo: "/merch-grid-2.png",
+  },
+  {
+    title: "Keychain",
+    tag: "Accessories",
+    alt: "Black and red Slanted Culture keychain",
+    copy: "Embroidered keychain with metal ring.",
+    price: 12,
+    photo: "/merch-grid-1.png",
+  },
+  {
+    title: "Wristband",
+    tag: "Accessories",
+    alt: "Black terry wristband with embroidered logo",
+    copy: "Soft terry wristband with logo patch.",
+    price: 10,
+    photo: "/merch-grid-1.png",
+  },
+  {
+    title: "Car Tag",
+    tag: "Accessories",
+    alt: "Die-cut car-shaped air freshener with logo",
+    copy: "Die-cut hanging tag. Fits any rearview mirror.",
+    price: 10,
+    photo: "/merch-grid-2.png",
+  },
+  {
+    title: "Coasters",
+    tag: "Accessories",
+    alt: "Stack of motorcycle-themed coasters with logo",
+    copy: "Set of 4. Motorcycle graphic + logo.",
+    price: 15,
+    photo: "/merch-grid-1.png",
+  },
+];
+export const merchPhoto = (i: number) => merch[i]?.photo || "/SlantedLogo.png";

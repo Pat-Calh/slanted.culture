@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useEffect, useRef, useState } from "react";
-import { frames, price, sizes, photo } from "./catalog";
+import { frames, price, sizes, photo, merch } from "./catalog";
 type Bag = Record<string, number>;
 export const Add = createContext<(key: string) => void>(() => {});
 const links = [
-  ["/shop", "Print shop"],
+  ["/shop", "Shop"],
   ["/events", "Journal"],
   ["/about", "About"],
   ["/faq", "FAQ"],
@@ -39,9 +39,20 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     change({ ...bag, [key]: Math.max(0, n) });
   }
   const lines = Object.entries(bag).filter(
-    ([key, n]) => /^[012]-[01]$/.test(key) && Number.isInteger(n) && n > 0,
+    ([key, n]) =>
+      (/^[012]-[01]$/.test(key) || /^m-[0-5]$/.test(key)) &&
+      Number.isInteger(n) &&
+      n > 0,
   );
   const count = lines.reduce((a, [, n]) => a + n, 0);
+  function lineTotal(key: string, n: number) {
+    if (key.startsWith("m-")) {
+      const id = Number(key.slice(2));
+      return n * (merch[id]?.price || 0);
+    }
+    const s = Number(key[2]);
+    return n * price(s);
+  }
   return (
     <Add.Provider
       value={(k) => {
@@ -91,7 +102,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <div>
           <small>Slanted Culture / Newsletter</small>
           <h2>Drop notes</h2>
-          <p>New prints, meetups and stories from the garage.</p>
+          <p>New prints, merch, meetups and stories from the garage.</p>
         </div>
         {signed ? (
           <p role="status">Demo complete. No email saved or sent.</p>
@@ -141,19 +152,23 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               className="cta"
               onClick={() => dialog.current?.close()}
             >
-              Explore prints ↗
+              Explore the shop ↗
             </Link>
           </>
         ) : (
           <>
             {lines.map(([key, n]) => {
-              const [id, s] = key.split("-").map(Number);
+              const isMerch = key.startsWith("m-");
+              const id = isMerch ? Number(key.slice(2)) : Number(key[0]);
+              const title = isMerch ? merch[id]?.title : frames[id]?.title;
+              const detail = isMerch ? merch[id]?.tag : sizes[Number(key[2])];
+              const img = isMerch ? merch[id]?.photo : photo(id);
               return (
                 <div className="line" key={key}>
-                  <img src={photo(id)} alt="" />
+                  <img src={img} alt="" />
                   <div>
-                    {frames[id].title}
-                    <p>{sizes[s]}</p>
+                    {title}
+                    <p>{detail}</p>
                     {stage === 0 ? (
                       <>
                         <button
@@ -174,13 +189,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                       "Qty " + n
                     )}
                   </div>
-                  <b>${"" + (n * price(s))}</b>
+                  <b>${"" + lineTotal(key, n)}</b>
                 </div>
               );
             })}
             <h3>
               Subtotal &nbsp; $
-              {lines.reduce((a, [k, n]) => a + n * price(Number(k[2])), 0)}
+              {lines.reduce((a, [k, n]) => a + lineTotal(k, n), 0)}
             </h3>
             <p>Demo only. No payment or shipping.</p>
             <button

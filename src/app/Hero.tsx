@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { frames, photo } from "./catalog";
+import { frames, photo, merch } from "./catalog";
 export function Gallery() {
   return (
     <div className="grid">
@@ -19,24 +19,47 @@ export function Gallery() {
     </div>
   );
 }
+export function MerchGrid() {
+  return (
+    <div className="grid">
+      {merch.slice(0, 3).map((item, i) => (
+        <Link key={item.title} className="card" href="/shop/?tab=merch">
+          <div className="crop">
+            <img src={item.photo} alt={item.alt} />
+          </div>
+          <div className="row">
+            <h3>{item.title}</h3>
+            <span>${item.price} ↗</span>
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+}
 export default function Hero() {
   const [i, set] = useState(0);
+  const heroImages = [
+    { src: "/tee-lifestyle.png", alt: "Slanted Culture tee at a car meet", label: "The scene" },
+    { src: photo(0), alt: frames[0].alt, label: frames[0].title },
+    { src: photo(1), alt: frames[1].alt, label: frames[1].title },
+  ];
+  const current = heroImages[i];
   return (
     <>
       <section className="hero">
-        <img key={i} className="back" src={photo(i)} alt={frames[i].alt} />
+        <img key={i} className="back" src={current.src} alt={current.alt} />
         <div className="copy">
           <small>
-            <i /> Print series &nbsp; / &nbsp; Vol. 01
+            <i /> Car culture &nbsp; / &nbsp; From the meets
           </small>
           <h1>
             Slanted
             <br />
             Culture<span>.</span>
           </h1>
-          <p>Automotive art for the walls of your garage.</p>
-          <Link href="/shop" className="cta">
-            Shop the prints <b>↗</b>
+          <p>Apparel, accessories and prints for the walls of your garage.</p>
+          <Link href="/shop/?tab=merch" className="cta">
+            Shop merch <b>↗</b>
           </Link>
         </div>
         <div className="switch">
@@ -47,28 +70,35 @@ export default function Hero() {
             →
           </button>
           <small aria-live="polite">
-            0{i + 1} / 03 &nbsp; — &nbsp; {frames[i].title}
+            0{i + 1} / 03 &nbsp; — &nbsp; {current.label}
           </small>
         </div>
       </section>
       <section className="wrap">
         <div className="row">
-          <h2>First edition</h2>
+          <h2>Merch</h2>
+          <Link href="/shop/?tab=merch">All accessories ↗</Link>
+        </div>
+        <MerchGrid />
+      </section>
+      <section className="wrap">
+        <div className="row">
+          <h2>First edition prints</h2>
           <Link href="/shop">All prints ↗</Link>
         </div>
         <Gallery />
       </section>
       <section className="split dark">
-        <img src="/frame1.jpg" alt={frames[1].alt} />
+        <img src="/tee-lifestyle.png" alt="Car meet with Slanted Culture" />
         <div>
-          <small>From the journal</small>
-          <h2>After hours</h2>
+          <small>From the scene</small>
+          <h2>Built for the meets</h2>
           <p>
-            A red coupe under the expressway. The rain has stopped, and the best
-            light is on the ground.
+            Drift, skate, and the cars we actually drive. Apparel and accessories
+            first, prints for the wall, and a place for the community.
           </p>
-          <Link className="cta" href="/events/#story1">
-            Read the story ↗
+          <Link className="cta" href="/about">
+            Meet the collective ↗
           </Link>
         </div>
       </section>
