@@ -174,7 +174,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                       "Qty " + n
                     )}
                   </div>
-                  <b>${'${'}n * price(s){'}'}</b>
+                  <b>${nn * price(s)}</b>
                 </div>
               );
             })}
