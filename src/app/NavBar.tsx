@@ -1,116 +1,203 @@
 "use client";
-import React, { useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
-
-const navLinks = [
-  { href: '/', label: 'Home' },
-  { href: '/shop', label: 'Shop/Gallery' },
-  // { href: '/about', label: 'About' }, // Temporarily hidden
-  { href: '/events', label: 'Events/Blog' },
-  // { href: '/faq', label: 'FAQ' }, // Temporarily hidden
-  { href: '/contact', label: 'Contact' },
+import { usePathname } from "next/navigation";
+import { createContext, useEffect, useRef, useState } from "react";
+import { frames, price, sizes, photo } from "./catalog";
+type Bag = Record<string, number>;
+export const Add = createContext<(key: string) => void>(() => {});
+const links = [
+  ["/shop", "Print shop"],
+  ["/events", "Journal"],
+  ["/about", "About"],
+  ["/faq", "FAQ"],
+  ["/contact", "Contact"],
 ];
-
-export default function NavBar() {
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  // Animation variants for mobile menu
-  const menuVariants = {
-    closed: { x: "100%", opacity: 0, transition: { duration: 0.3 } },
-    open: { x: 0, opacity: 1, transition: { type: "spring" as const, stiffness: 300, damping: 30 } },
-  };
-
+export default function Shell({ children }: { children: React.ReactNode }) {
+  const path = usePathname(),
+    dialog = useRef<HTMLDialogElement>(null);
+  const [menu, setMenu] = useState(false),
+    [bag, setBag] = useState<Bag>({}),
+    [stage, setStage] = useState(0),
+    [signed, setSigned] = useState(false);
+  useEffect(() => {
+    try {
+      setBag(JSON.parse(localStorage.getItem("sc-bag") || "{}"));
+    } catch {}
+  }, []);
+  function change(next: Bag) {
+    setBag(next);
+    try {
+      localStorage.setItem("sc-bag", JSON.stringify(next));
+    } catch {}
+  }
+  function open() {
+    setMenu(false);
+    setStage(0);
+    dialog.current?.showModal();
+  }
+  function update(key: string, n: number) {
+    change({ ...bag, [key]: Math.max(0, n) });
+  }
+  const lines = Object.entries(bag).filter(
+    ([key, n]) => /^[012]-[01]$/.test(key) && Number.isInteger(n) && n > 0,
+  );
+  const count = lines.reduce((a, [, n]) => a + n, 0);
   return (
-    <nav className="w-full px-6 py-4 flex justify-between items-center border-b border-white/10 bg-[#2a2a2a] fixed top-0 left-0 right-0 z-50">
-      <div className="text-2xl font-bold tracking-widest uppercase">Slanted Culture</div>
-
-      {/* Desktop Nav Links */}
-      <motion.ul
-        className="hidden md:flex gap-6 text-lg font-medium"
-        initial="hidden"
-        animate="visible"
-        variants={{
-          visible: { transition: { staggerChildren: 0.11 } },
-          hidden: {}
-        }}
-      >
-        {navLinks.map((link) => (
-          <motion.li
-            key={link.href}
-            variants={{
-              hidden: { opacity: 0, y: 16 },
-              visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } }
+    <Add.Provider
+      value={(k) => {
+        update(k, (bag[k] || 0) + 1);
+        open();
+      }}
+    >
+      <header>
+        <Link href="/" onClick={() => setMenu(false)} className="logo">
+          <img alt="Slanted Culture home" src="/SlantedLogo.png" />
+        </Link>
+        <nav className={menu ? "show" : ""}>
+          {links.map(([url, label]) => (
+            <Link
+              onClick={() => setMenu(false)}
+              key={url}
+              href={url}
+              aria-current={path.startsWith(url) ? "page" : undefined}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <button className="bag" onClick={open}>
+          <svg
+            width="17"
+            height="19"
+            viewBox="0 0 20 22"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+          >
+            <path d="M3 7h14l1 13H2zM7 9V5a3 3 0 0 1 6 0v4" />
+          </svg>
+          Bag ({count})
+        </button>
+        <button
+          className="menu"
+          aria-expanded={menu}
+          onClick={() => setMenu(!menu)}
+        >
+          {menu ? "Close" : "Menu"}
+        </button>
+      </header>
+      <main>{children}</main>
+      <footer>
+        <div>
+          <small>Slanted Culture / Newsletter</small>
+          <h2>Drop notes</h2>
+          <p>New prints, meetups and stories from the garage.</p>
+        </div>
+        {signed ? (
+          <p role="status">Demo complete. No email saved or sent.</p>
+        ) : (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setSigned(true);
             }}
           >
-            <Link
-              href={link.href}
-              className="transition font-medium px-1 py-0.5 rounded"
-              style={{ display: 'inline-block' }}
-            >
-              <motion.span
-                whileHover={{
-                  color: '#e11d48',
-                  textShadow: '0 0 8px #e11d48, 0 0 16px #e11d48, 0 0 32px #e11d48',
-                }}
-                transition={{ type: 'spring', stiffness: 350, damping: 20 }}
-              >
-                {link.label}
-              </motion.span>
-            </Link>
-          </motion.li>
-        ))}
-      </motion.ul>
-
-      {/* Hamburger Icon for Mobile */}
-      <button
-        className="md:hidden flex flex-col justify-center items-center w-10 h-10 focus:outline-none"
-        aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-        aria-expanded={menuOpen}
-        onClick={() => setMenuOpen((open) => !open)}
-      >
-        <span className="block w-7 h-0.5 bg-white mb-1.5 rounded transition-transform duration-300" style={{ transform: menuOpen ? "rotate(45deg) translateY(8px)" : "none" }} />
-        <span className={`block w-7 h-0.5 bg-white mb-1.5 rounded transition-all duration-300 ${menuOpen ? "opacity-0" : "opacity-100"}`} />
-        <span className="block w-7 h-0.5 bg-white rounded transition-transform duration-300" style={{ transform: menuOpen ? "-rotate-45 translateY(-8px)" : "none" }} />
-      </button>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            key="mobile-menu"
-            initial="closed"
-            animate="open"
-            exit="closed"
-            variants={menuVariants}
-            className="fixed top-0 right-0 w-3/4 max-w-xs h-full bg-[#18181b] shadow-lg z-[60] flex flex-col items-center pt-24 gap-6 md:hidden"
-            style={{ boxShadow: "-2px 0 16px rgba(0,0,0,0.4)" }}
-          >
-            <ul className="flex flex-col gap-6 w-full items-center text-white">
-              {navLinks.map((link) => (
-                <li key={link.href} className="w-full text-center">
-                  <Link
-                    href={link.href}
-                    className="block w-full text-lg font-semibold py-3 rounded hover:bg-[#27272a] transition"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    <motion.span
-                      whileHover={{
-                        color: '#e11d48',
-                        textShadow: '0 0 8px #e11d48, 0 0 16px #e11d48, 0 0 32px #e11d48',
-                      }}
-                      transition={{ type: 'spring', stiffness: 350, damping: 20 }}
-                    >
-                      {link.label}
-                    </motion.span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </motion.div>
+            <div className="row">
+              <input
+                required
+                aria-label="Email for newsletter"
+                type="email"
+                placeholder="Your email address"
+              />
+              <button className="cta">Join ↗</button>
+            </div>
+            <p>Demo signup · No data leaves your browser.</p>
+          </form>
         )}
-      </AnimatePresence>
-    </nav>
+        <div className="bottom">
+          <Link href="/">© Slanted Culture</Link>
+          <Link href="/contact">Collaborate ↗</Link>
+          <Link href="/faq">Demo info</Link>
+        </div>
+      </footer>
+      <dialog ref={dialog} aria-label="Shopping bag">
+        <button
+          className="x"
+          onClick={() => dialog.current?.close()}
+          aria-label="Close bag"
+        >
+          ×
+        </button>
+        <h2>{["Your bag", "Review order", "Demo complete"][stage]}</h2>
+        {!count ? (
+          <>
+            <p>
+              {stage === 2
+                ? "No payment was taken and no order was sent."
+                : "Your bag is empty."}
+            </p>
+            <Link
+              href="/shop"
+              className="cta"
+              onClick={() => dialog.current?.close()}
+            >
+              Explore prints ↗
+            </Link>
+          </>
+        ) : (
+          <>
+            {lines.map(([key, n]) => {
+              const [id, s] = key.split("-").map(Number);
+              return (
+                <div className="line" key={key}>
+                  <img src={photo(id)} alt="" />
+                  <div>
+                    {frames[id].title}
+                    <p>{sizes[s]}</p>
+                    {stage === 0 ? (
+                      <>
+                        <button
+                          aria-label="Decrease"
+                          onClick={() => update(key, n - 1)}
+                        >
+                          −
+                        </button>{" "}
+                        {n}{" "}
+                        <button
+                          aria-label="Increase"
+                          onClick={() => update(key, n + 1)}
+                        >
+                          +
+                        </button>
+                      </>
+                    ) : (
+                      "Qty " + n
+                    )}
+                  </div>
+                  <b>${nn * price(s)}</b>
+                </div>
+              );
+            })}
+            <h3>
+              Subtotal &nbsp; $
+              {lines.reduce((a, [k, n]) => a + n * price(Number(k[2])), 0)}
+            </h3>
+            <p>Demo only. No payment or shipping.</p>
+            <button
+              className="cta"
+              onClick={() => {
+                if (stage === 1) change({});
+                setStage(stage + 1);
+              }}
+            >
+              {stage ? "Confirm demo order" : "Demo checkout"} ↗
+            </button>
+            {stage === 1 && (
+              <button onClick={() => setStage(0)}>Edit bag</button>
+            )}
+          </>
+        )}
+      </dialog>
+    </Add.Provider>
   );
 }
-
