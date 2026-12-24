@@ -1,37 +1,86 @@
 "use client";
-import { motion } from "framer-motion";
+import { useState } from "react";
 import Link from "next/link";
-
-export default function Hero() {
+import { frames, photo } from "./catalog";
+export function Gallery() {
   return (
-    <section className="relative flex flex-col items-center justify-center min-h-screen w-screen text-center gap-4 overflow-hidden" style={{ position: 'relative', marginTop: '-4rem', paddingTop: '4rem' }}>
-      {/* Full hero background GIF */}
-      <img src="/240sxdrift.gif" alt="Drifting 240sx" className="absolute inset-0 w-full h-full object-cover pointer-events-none z-[-1]" style={{ top: '4rem', height: 'calc(100% - 4rem)' }} />
-      {/* Animated logo above GIF */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        whileHover={{ scale: 1.08 }}
-        transition={{ duration: 0.7, ease: "easeOut" }}
-        className="relative z-10 my-2"
-      >
-        <img 
-          src="/SlantedLogo.png" 
-          alt="Slanted Culture Logo" 
-          className="w-auto h-auto max-w-[360px]"
-          width="360"
-          height="160"
-        />
-      </motion.div>
-      <Link href="/shop" className="relative z-10 inline-block px-8 py-3 bg-white/30 text-black font-bold rounded-full shadow-2xl hover:bg-accent transition text-lg mt-2">
-        Explore the Gallery
-      </Link>
-      <p
-        className="relative z-10 max-w-xl text-lg md:text-2xl text-white/80 font-medium mt-2 drop-shadow"
-        style={{ textShadow: '0 2px 8px rgba(0,0,0,0.45)' }}
-      >
-        Car culture, art, and photography—where the streets meet creativity. Join the movement.
-      </p>
-    </section>
+    <div className="grid">
+      {frames.map((f, i) => (
+        <Link key={f.title} className="card" href={"/shop/?print=" + i}>
+          <div className="crop">
+            <img src={photo(i)} alt={f.alt} />
+          </div>
+          <div className="row">
+            <h3>{f.title}</h3>
+            <span>From $35 ↗</span>
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+}
+export default function Hero() {
+  const [i, set] = useState(0);
+  return (
+    <>
+      <section className="hero">
+        <img key={i} className="back" src={photo(i)} alt={frames[i].alt} />
+        <div className="copy">
+          <small>
+            <i /> Print series &nbsp; / &nbsp; Vol. 01
+          </small>
+          <h1>
+            Slanted
+            <br />
+            Culture<span>.</span>
+          </h1>
+          <p>Automotive art for the walls of your garage.</p>
+          <Link href="/shop" className="cta">
+            Shop the prints <b>↗</b>
+          </Link>
+        </div>
+        <div className="switch">
+          <button aria-label="Previous image" onClick={() => set((i + 2) % 3)}>
+            ←
+          </button>
+          <button aria-label="Next image" onClick={() => set((i + 1) % 3)}>
+            →
+          </button>
+          <small aria-live="polite">
+            0{i + 1} / 03 &nbsp; — &nbsp; {frames[i].title}
+          </small>
+        </div>
+      </section>
+      <section className="wrap">
+        <div className="row">
+          <h2>First edition</h2>
+          <Link href="/shop">All prints ↗</Link>
+        </div>
+        <Gallery />
+      </section>
+      <section className="split dark">
+        <img src="/frame1.jpg" alt={frames[1].alt} />
+        <div>
+          <small>From the journal</small>
+          <h2>After hours</h2>
+          <p>
+            A red coupe under the expressway. The rain has stopped, and the best
+            light is on the ground.
+          </p>
+          <Link className="cta" href="/events/#story1">
+            Read the story ↗
+          </Link>
+        </div>
+      </section>
+      <section className="wrap">
+        <small>Our collective</small>
+        <h2>
+          From the paddock
+          <br />
+          to the print table.
+        </h2>
+        <Link href="/about">Meet Slanted Culture ↗</Link>
+      </section>
+    </>
   );
 }
