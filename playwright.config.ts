@@ -8,7 +8,7 @@ export default defineConfig({
   },
   use: {
     baseURL,
-    channel: process.platform === "win32" ? "msedge" : undefined,
+    channel: process.env.GITHUB_ACTIONS ? "chrome" : process.platform === "win32" ? "msedge" : undefined,
     trace: "retain-on-failure",
   },
   projects: [1440, 390, 320].map((width) => ({

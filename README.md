@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-For the production preview, run `npm run verify` and then `npm start`. Visit http://127.0.0.1:3100. Run `npm test` after building. Playwright uses installed Edge on Windows and Chromium elsewhere. On Linux install it with `npx playwright install --with-deps chromium`.
+For the production preview, run `npm run verify` and then `npm start`. Visit http://127.0.0.1:3100. Run `npm test` after building. Playwright uses installed Edge on Windows, preinstalled Chrome on GitHub runners and Chromium elsewhere. On Linux install it with `npx playwright install --with-deps chromium`.
 
 ## Publishing
 
