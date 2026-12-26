@@ -1,46 +1,24 @@
 # Slanted Culture
 
-[![Netlify Status](https://api.netlify.com/api/v1/badges/fcefa426-cf29-4620-a197-54e8c187fbb3/deploy-status)](https://app.netlify.com/projects/slantedculture/deploys)
+A drift and skate community site with a gallery, an automotive journal and a preview shop for stickers, car accessories, motorcycle gear, apparel and prints.
 
-## 🚀 Live Site
+[Visit Slanted Culture](https://slantedculture.netlify.app/) · [Engineering guide](docs/engineering.md)
 
-Visit the production site here: [https://slantedculture.netlify.app/](https://slantedculture.netlify.app/)
+## Run locally
 
----
+Use Node.js 22, npm and Python 3. On Windows use npm.cmd if script execution is restricted.
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
-
-## Getting Started
-
-First, run the development server:
-
-```bash
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+For the production preview, run `npm run verify` and then `npm start`. Visit http://127.0.0.1:3100. Run `npm test` after building. Playwright uses installed Edge on Windows and Chromium elsewhere. On Linux install it with `npx playwright install --with-deps chromium`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Publishing
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Start a short-lived branch from main. Open a PR into main. Inspect the build, static assets and desktop and mobile browser results. Review the imagery before merging. A successful main push advances the Netlify production branch, master, only if it is a fast-forward. Never push feature work directly to master. See the guide for recovery steps.
 
-## Learn More
+## Scope
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Netlify
-
-This project is deployed live on [Netlify](https://slantedculture.netlify.app/). For details on deploying Next.js apps to Netlify, see the [Netlify Next.js docs](https://docs.netlify.com/integrations/frameworks/next-js/).
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Product prices, artwork and brand scenes are illustrative. The shop, newsletter and pitch form simulate interactions locally. No orders, payments, subscriptions or submissions are transmitted. The catalog uses AI-generated concept imagery and the existing Slanted Culture logo. Replace product mockups with verified photos and connect a reviewed backend before selling.

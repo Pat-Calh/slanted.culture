@@ -2,11 +2,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useEffect, useRef, useState } from "react";
-import { frames, price, sizes, photo, merch } from "./catalog";
+import { lookup, Art } from "./drop";
 type Bag = Record<string, number>;
 export const Add = createContext<(key: string) => void>(() => {});
 const links = [
   ["/shop", "Shop"],
+  ["/scene", "The scene"],
   ["/events", "Journal"],
   ["/about", "About"],
   ["/faq", "FAQ"],
@@ -21,13 +22,25 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     [signed, setSigned] = useState(false);
   useEffect(() => {
     try {
-      setBag(JSON.parse(localStorage.getItem("sc-bag") || "{}"));
+      const saved = JSON.parse(localStorage.getItem("sc-bag-v2") || "{}");
+      const valid: Bag = {};
+      for (const [k, n] of Object.entries(saved)) {
+        if (
+          lookup(k) &&
+          typeof n === "number" &&
+          Number.isSafeInteger(n) &&
+          n > 0 &&
+          n <= 99
+        )
+          valid[k] = n;
+      }
+      requestAnimationFrame(() => setBag(valid));
     } catch {}
   }, []);
   function change(next: Bag) {
     setBag(next);
     try {
-      localStorage.setItem("sc-bag", JSON.stringify(next));
+      localStorage.setItem("sc-bag-v2", JSON.stringify(next));
     } catch {}
   }
   function open() {
@@ -36,23 +49,12 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     dialog.current?.showModal();
   }
   function update(key: string, n: number) {
-    change({ ...bag, [key]: Math.max(0, n) });
+    change({ ...bag, [key]: Math.min(99, Math.max(0, n)) });
   }
   const lines = Object.entries(bag).filter(
-    ([key, n]) =>
-      (/^[012]-[01]$/.test(key) || /^m-[0-5]$/.test(key)) &&
-      Number.isInteger(n) &&
-      n > 0,
+    ([key, n]) => !!lookup(key) && n > 0,
   );
   const count = lines.reduce((a, [, n]) => a + n, 0);
-  function lineTotal(key: string, n: number) {
-    if (key.startsWith("m-")) {
-      const id = Number(key.slice(2));
-      return n * (merch[id]?.price || 0);
-    }
-    const s = Number(key[2]);
-    return n * price(s);
-  }
   return (
     <Add.Provider
       value={(k) => {
@@ -60,7 +62,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         open();
       }}
     >
-      <header>
+      <header
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setMenu(false);
+        }}
+      >
         <Link href="/" onClick={() => setMenu(false)} className="logo">
           <img alt="Slanted Culture home" src="/SlantedLogo.png" />
         </Link>
@@ -97,12 +103,19 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           {menu ? "Close" : "Menu"}
         </button>
       </header>
+      {menu && (
+        <button
+          aria-label="Dismiss navigation"
+          className="scrim"
+          onClick={() => setMenu(false)}
+        />
+      )}
       <main>{children}</main>
       <footer>
         <div>
           <small>Slanted Culture / Newsletter</small>
-          <h2>Drop notes</h2>
-          <p>New prints, merch, meetups and stories from the garage.</p>
+          <h2>Stay in the loop</h2>
+          <p>Merch drops, meetups and stories from the garage.</p>
         </div>
         {signed ? (
           <p role="status">Demo complete. No email saved or sent.</p>
@@ -122,13 +135,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               />
               <button className="cta">Join ↗</button>
             </div>
-            <p>Demo signup · No data leaves your browser.</p>
+            <p>Signup preview · No email is submitted.</p>
           </form>
         )}
         <div className="bottom">
           <Link href="/">© Slanted Culture</Link>
           <Link href="/contact">Collaborate ↗</Link>
-          <Link href="/faq">Demo info</Link>
+          <Link href="/faq">FAQ</Link>
         </div>
       </footer>
       <dialog ref={dialog} aria-label="Shopping bag">
@@ -152,23 +165,19 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               className="cta"
               onClick={() => dialog.current?.close()}
             >
-              Explore the shop ↗
+              Explore shop ↗
             </Link>
           </>
         ) : (
           <>
             {lines.map(([key, n]) => {
-              const isMerch = key.startsWith("m-");
-              const id = isMerch ? Number(key.slice(2)) : Number(key[0]);
-              const title = isMerch ? merch[id]?.title : frames[id]?.title;
-              const detail = isMerch ? merch[id]?.tag : sizes[Number(key[2])];
-              const img = isMerch ? merch[id]?.photo : photo(id);
+              const { item, variant, unit } = lookup(key)!;
               return (
                 <div className="line" key={key}>
-                  <img src={img} alt="" />
+                  <Art item={item} />
                   <div>
-                    {title}
-                    <p>{detail}</p>
+                    {item.title}
+                    <p>{variant}</p>
                     {stage === 0 ? (
                       <>
                         <button
@@ -180,6 +189,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                         {n}{" "}
                         <button
                           aria-label="Increase"
+                          disabled={n >= 99}
                           onClick={() => update(key, n + 1)}
                         >
                           +
@@ -189,13 +199,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                       "Qty " + n
                     )}
                   </div>
-                  <b>${"" + lineTotal(key, n)}</b>
+                  <b>${n * unit}</b>
                 </div>
               );
             })}
             <h3>
               Subtotal &nbsp; $
-              {lines.reduce((a, [k, n]) => a + lineTotal(k, n), 0)}
+              {lines.reduce((a, [k, n]) => a + n * lookup(k)!.unit, 0)}
             </h3>
             <p>Demo only. No payment or shipping.</p>
             <button

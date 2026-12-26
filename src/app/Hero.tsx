@@ -1,115 +1,128 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { frames, photo, merch } from "./catalog";
-export function Gallery() {
-  return (
-    <div className="grid">
-      {frames.map((f, i) => (
-        <Link key={f.title} className="card" href={"/shop/?print=" + i}>
-          <div className="crop">
-            <img src={photo(i)} alt={f.alt} />
-          </div>
-          <div className="row">
-            <h3>{f.title}</h3>
-            <span>From $35 ↗</span>
-          </div>
-        </Link>
-      ))}
-    </div>
-  );
-}
-export function MerchGrid() {
-  return (
-    <div className="grid">
-      {merch.slice(0, 3).map((item, i) => (
-        <Link key={item.title} className="card" href="/shop/?tab=merch">
-          <div className="crop">
-            <img src={item.photo} alt={item.alt} />
-          </div>
-          <div className="row">
-            <h3>{item.title}</h3>
-            <span>${item.price} ↗</span>
-          </div>
-        </Link>
-      ))}
-    </div>
-  );
-}
+import { Cards, products } from "./drop";
+const slides = [
+  ["/meet.jpg", "Meet night", "Slanted Culture tee at a sunset car meet"],
+  [
+    "/frame0.jpg",
+    "Drift session",
+    "White coupe sliding through the last corner",
+  ],
+  ["/frame1.jpg", "After hours", "Modified red coupe under city lights"],
+];
 export default function Hero() {
-  const [i, set] = useState(0);
-  const heroImages = [
-    { src: "/tee-lifestyle.png", alt: "Slanted Culture tee at a car meet", label: "The scene" },
-    { src: photo(0), alt: frames[0].alt, label: frames[0].title },
-    { src: photo(1), alt: frames[1].alt, label: frames[1].title },
-  ];
-  const current = heroImages[i];
+  const [i, set] = useState(0),
+    start = useRef([0, 0]);
+  function move(by: number) {
+    set((v) => (v + by + slides.length) % slides.length);
+  }
   return (
     <>
-      <section className="hero">
-        <img key={i} className="back" src={current.src} alt={current.alt} />
+      <section
+        className="hero"
+        aria-label="Slanted Culture highlights"
+        onTouchStart={(e) =>
+          (start.current = [e.touches[0].clientX, e.touches[0].clientY])
+        }
+        onTouchEnd={(e) => {
+          const dx = e.changedTouches[0].clientX - start.current[0],
+            dy = e.changedTouches[0].clientY - start.current[1];
+          if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy))
+            move(dx < 0 ? 1 : -1);
+        }}
+      >
+        <img
+          key={i}
+          className={"back slide" + i}
+          src={slides[i][0]}
+          alt={slides[i][2]}
+          fetchPriority="high"
+        />
         <div className="copy">
           <small>
-            <i /> Car culture &nbsp; / &nbsp; From the meets
+            <i /> Drift &nbsp; / &nbsp; Skate &nbsp; / &nbsp; Street
           </small>
           <h1>
             Slanted
             <br />
             Culture<span>.</span>
           </h1>
-          <p>Apparel, accessories and prints for the walls of your garage.</p>
-          <Link href="/shop/?tab=merch" className="cta">
-            Shop merch <b>↗</b>
-          </Link>
+          <p>From the skate spot to the starting grid.</p>
+          <div className="actions">
+            <Link className="cta" href="/shop/">
+              Shop the drop <b>↗</b>
+            </Link>
+            <Link href="/scene/">The scene ↗</Link>
+          </div>
         </div>
         <div className="switch">
-          <button aria-label="Previous image" onClick={() => set((i + 2) % 3)}>
+          <button aria-label="Previous image" onClick={() => move(-1)}>
             ←
           </button>
-          <button aria-label="Next image" onClick={() => set((i + 1) % 3)}>
+          <button aria-label="Next image" onClick={() => move(1)}>
             →
           </button>
           <small aria-live="polite">
-            0{i + 1} / 03 &nbsp; — &nbsp; {current.label}
+            0{i + 1} / 03 &nbsp; — &nbsp; {slides[i][1]}
           </small>
         </div>
       </section>
       <section className="wrap">
+        <small>
+          <i /> Collection 01
+        </small>
         <div className="row">
-          <h2>Merch</h2>
-          <Link href="/shop/?tab=merch">All accessories ↗</Link>
+          <h2>Garage goods</h2>
+          <Link href="/shop/">Shop all ↗</Link>
         </div>
-        <MerchGrid />
-      </section>
-      <section className="wrap">
-        <div className="row">
-          <h2>First edition prints</h2>
-          <Link href="/shop">All prints ↗</Link>
-        </div>
-        <Gallery />
+        <Cards items={[products[0], products[2], products[5], products[3]]} />
       </section>
       <section className="split dark">
-        <img src="/tee-lifestyle.png" alt="Car meet with Slanted Culture" />
+        <div
+          role="img"
+          aria-label="Skate session in front of a line of modified cars"
+          className="sceneImage"
+        />
         <div>
-          <small>From the scene</small>
-          <h2>Built for the meets</h2>
+          <small>
+            <i /> Community / Skate
+          </small>
+          <h2>
+            Last trick
+            <br />
+            before dark.
+          </h2>
           <p>
-            Drift, skate, and the cars we actually drive. Apparel and accessories
-            first, prints for the wall, and a place for the community.
+            Boards in the trunk, tools on the pavement. Meet the people who keep
+            showing up for one more run.
           </p>
-          <Link className="cta" href="/about">
-            Meet the collective ↗
+          <Link href="/scene/" className="cta">
+            Explore the scene ↗
           </Link>
         </div>
       </section>
       <section className="wrap">
-        <small>Our collective</small>
-        <h2>
-          From the paddock
-          <br />
-          to the print table.
-        </h2>
-        <Link href="/about">Meet Slanted Culture ↗</Link>
+        <div className="row">
+          <h2>From the lot</h2>
+          <Link href="/events/">Journal ↗</Link>
+        </div>
+        <div className="features">
+          <Link href="/events/#story0">
+            <img src="/frame0.jpg" alt="White drift coupe on track" />
+            <small>Drift / 01</small>
+            <h3>One last lap ↗</h3>
+          </Link>
+          <Link href="/shop/?view=Moto">
+            <div
+              className="sceneImage bike"
+              role="img"
+              aria-label="Black and red sport bike"
+            />
+            <small>Two wheels / 02</small>
+            <h3>Gear for the ride ↗</h3>
+          </Link>
+        </div>
       </section>
     </>
   );

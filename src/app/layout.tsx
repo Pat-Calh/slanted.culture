@@ -3,9 +3,14 @@ import "@fontsource/space-grotesk/latin-500.css";
 import "./globals.css";
 import Shell from "./NavBar";
 export const metadata = {
-  title: "Slanted Culture — Print Club",
-  description: "Automotive art, print editions and stories from the track.",
-  robots: { index: false, follow: false },
+  title: "Slanted Culture | Drift, skate & streetwear",
+  description:
+    "A community for drift, skate, street builds and bikes. Explore the scene, shop the first collection and share your build.",
+  openGraph: {
+    title: "Slanted Culture",
+    description: "Drift, skate and the people behind the builds.",
+    images: ["https://slantedculture.netlify.app/meet.jpg"],
+  },
   icons: { icon: "/SlantedLogo.png" },
 };
 export default function RootLayout({

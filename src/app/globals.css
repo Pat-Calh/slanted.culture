@@ -472,3 +472,279 @@ dialog h2 {
     transition: none !important;
   }
 }
+/* Collection and scene artwork uses four-cell contact sheets. */
+.actions,
+.filters,
+.invite {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.actions > a:last-child {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+}
+.slide0 {
+  object-position: 70% center;
+}
+.hero .back {
+  animation: reveal 0.45s ease-out;
+}
+@keyframes reveal {
+  from {
+    opacity: 0.6;
+    transform: scale(1.02);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.copy p {
+  font-size: 18px;
+  text-shadow: 0 1px 8px #000;
+}
+.cards,
+.features {
+  display: grid;
+  gap: 36px 1.6vw;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 22px 0 40px;
+}
+.features {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.features img,
+.sceneImage {
+  width: 100%;
+  aspect-ratio: 1.5;
+  object-fit: cover;
+}
+.features small {
+  display: block;
+  margin-top: 18px;
+}
+.features h3,
+.card h3 {
+  margin: 9px 0;
+  line-height: 1.15;
+}
+.features h3 {
+  font-size: clamp(25px, 2.5vw, 44px);
+  letter-spacing: -0.045em;
+}
+.sceneImage,
+.merchArt {
+  background-size: 201% 201%;
+  background-repeat: no-repeat;
+}
+.sceneImage {
+  background-image: url(/scene.jpg);
+}
+.split .sceneImage {
+  padding: 0;
+  height: 100%;
+  aspect-ratio: auto;
+  background-size: 201% 201%;
+}
+.sceneImage.bike {
+  background-position: 100% 0;
+}
+.merchArt,
+.art {
+  aspect-ratio: 1;
+  overflow: hidden;
+  width: 100%;
+  transition: transform 0.45s;
+}
+.card:hover .merchArt {
+  transform: scale(1.05);
+}
+.art img {
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.card .row {
+  margin-top: 6px;
+  align-items: baseline;
+  gap: 4px;
+}
+.card h3 {
+  font-size: clamp(16px, 1.4vw, 26px);
+  letter-spacing: -0.04em;
+}
+.card small {
+  opacity: 0.7;
+  font-size: 10px;
+}
+.filters {
+  gap: 7px;
+  margin: 30px 0;
+}
+.filters a {
+  padding: 10px 16px;
+  border: 1px solid #a7a69e;
+  font-size: 14px;
+}
+.filters [aria-current] {
+  background: #131310;
+  color: white;
+}
+.largeArt {
+  width: 100%;
+  padding: 0;
+  position: relative;
+  cursor: zoom-in;
+}
+.largeArt span {
+  position: absolute;
+  bottom: 15px;
+  right: 15px;
+  background: white;
+  color: black;
+  font-size: 22px;
+  padding: 6px 10px;
+}
+.framed {
+  background: linear-gradient(135deg, #e2dfda, #bcb9b2);
+  padding: 14%;
+}
+.framed img {
+  padding: 5%;
+  background: white;
+  border: 8px solid #222;
+  box-shadow: 5px 12px 20px #0004;
+}
+.viewer {
+  width: min(85svh, 94vw);
+  padding: 0;
+  background: #111;
+  color: white;
+}
+.viewer .x {
+  background: black;
+  color: white;
+  line-height: 1;
+  border-radius: 100%;
+}
+.line .merchArt,
+.line img {
+  width: 24%;
+  flex-shrink: 0;
+}
+.line div:nth-child(2) {
+  overflow-wrap: anywhere;
+}
+.invite {
+  justify-content: space-between;
+  border-top: 1px solid #aaa;
+  padding-top: 48px;
+  margin-top: 65px;
+}
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: #0006;
+  z-index: 2;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+article[id] {
+  scroll-margin-top: 4vw;
+}
+@media (max-width: 1000px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+  }
+  nav {
+    gap: 2vw;
+  }
+}
+@media (max-width: 800px) {
+  .features {
+    grid-template-columns: 1fr;
+  }
+  .split .sceneImage {
+    height: auto;
+    aspect-ratio: 1.5;
+  }
+  .hero .back {
+    height: 59%;
+    object-position: 65% center;
+  }
+  .hero .slide0 {
+    object-position: 78% center;
+  }
+  .copy p {
+    font-size: 14px;
+  }
+  .filters a {
+    font-size: 13px;
+    padding: 9px 11px;
+  }
+  .actions {
+    gap: 14px;
+  }
+  .actions > a:last-child {
+    font-size: 12px;
+  }
+  .card span {
+    font-size: 14px;
+  }
+  .card .row {
+    flex-wrap: wrap;
+  }
+  .card h3 {
+    margin-bottom: 3px;
+  }
+  .cards {
+    row-gap: 25px;
+  }
+  .line button {
+    padding: 6px 9px;
+  }
+  .switch small {
+    letter-spacing: 0.05em;
+  }
+  .hero h1 {
+    font-size: min(18vw, 86px);
+  }
+  .line div:nth-child(2) {
+    min-width: 90px;
+  }
+  dialog {
+    padding: 24px;
+  }
+  .hero {
+    min-height: 620px;
+  }
+}
+@media (max-width: 370px) {
+  .actions .cta {
+    padding: 12px;
+    gap: 12px;
+  }
+  .switch small {
+    margin-left: 1px;
+  }
+  .copy p {
+    font-size: 13px;
+  }
+  .card .row {
+    display: block;
+  }
+  .card span {
+    display: block;
+    margin-bottom: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero .back {
+    animation: none;
+  }
+}

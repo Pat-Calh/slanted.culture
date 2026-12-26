@@ -1,16 +1,38 @@
-export default function EventsBlog() {
+import { frames, photo } from "../catalog";
+import Link from "next/link";
+export default function Events() {
   return (
-    <section className="py-12 max-w-3xl mx-auto">
-      <h2 className="text-4xl font-bold mb-8 text-center uppercase">Events / Blog</h2>
-      <div className="flex flex-col gap-8">
-        {[1,2,3].map(i => (
-          <div key={i} className="bg-white/5 p-6 rounded-lg shadow-lg">
-            <h3 className="text-2xl font-semibold mb-2">Event or Blog Title {i}</h3>
-            <p className="text-white/70 mb-2">Short description or excerpt for event/blog post {i} goes here.</p>
-            <span className="text-xs text-white/40">Date: 2025-07-0{i}</span>
+    <section className="wrap">
+      <small>Events & stories</small>
+      <h1>Journal</h1>
+      <details>
+        <summary>Community meet guide · First time out?</summary>
+        <p>
+          Check the venue rules. Find the designated parking and skating areas,
+          leave access lanes clear and ask before photographing people or
+          plates. Save the slides for a sanctioned drift event.
+        </p>
+        <p>
+          Hosting a meet? Include the venue, date, accessibility and whether
+          bikes and boards are welcome in your event pitch.
+        </p>
+        <Link href="/contact/">Preview an event pitch ↗</Link>
+      </details>
+      {frames.map((f, i) => (
+        <article className="product" key={i} id={"story" + i}>
+          <img src={photo(i)} alt={f.alt} />
+          <div>
+            <small>Field notes / 0{i + 1}</small>
+            <h2>{f.story}</h2>
+            <p>{f.text}</p>
+            <details>
+              <summary>Camera notes</summary>
+              <p>{f.note}</p>
+            </details>
+            <Link href={"/shop/?print=" + i}>View print ↗</Link>
           </div>
-        ))}
-      </div>
+        </article>
+      ))}
     </section>
   );
 }

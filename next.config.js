@@ -1,6 +1,1 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
-  output: 'standalone',
-};
-
-module.exports = nextConfig;
+module.exports = { output: 'export', trailingSlash:true, images:{unoptimized:true} };

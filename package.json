@@ -3,32 +3,35 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "scripts": {
-    "dev": "next dev --turbopack",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "python preview.py",
+    "lint": "eslint src tests --max-warnings=0",
+    "typecheck": "tsc --noEmit",
+    "verify": "npm run lint && npm run typecheck && npm run build && node tests/export.mjs",
+    "test": "playwright test",
+    "postbuild": "node tests/normalize-export.mjs"
   },
   "dependencies": {
     "@fontsource/anton": "5.3.1",
     "@fontsource/space-grotesk": "5.3.1",
-    "framer-motion": "^12.23.3",
-    "next": "15.5.31",
+    "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
-    "@netlify/plugin-nextjs": "^5.11.6",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "autoprefixer": "^10.4.21",
     "eslint": "^9",
-    "eslint-config-next": "15.5.31",
+    "eslint-config-next": "16.5.3",
     "postcss": "^8.5.6",
     "prettier": "3.10.3",
     "tailwindcss": "^4.1.11",

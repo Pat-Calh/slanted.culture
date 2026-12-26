@@ -1,112 +1,122 @@
 "use client";
-import { useState, useContext, useEffect } from "react";
+import { Suspense, useState, useContext, useRef } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Add } from "../NavBar";
-import { frames, photo, price, sizes, merch } from "../catalog";
-export default function Shop() {
-  const add = useContext(Add),
-    [tab, setTab] = useState("prints"),
-    [i, set] = useState(0),
-    [s, size] = useState(0),
-    [m, setM] = useState(0);
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const id = Number(params.get("print"));
-    if (frames[id]) set(id);
-    if (params.get("tab") === "merch") setTab("merch");
-  }, []);
-  const f = frames[i];
-  const item = merch[m];
+import { products, Cards, Art, total } from "../drop";
+const categories = ["All", ...new Set(products.map((p) => p.kind))];
+function Shop() {
+  const params = useSearchParams();
+  const id =
+    params.get("item") ||
+    (params.has("print") ? "print" + params.get("print") : "");
+  const item = products.find((p) => p.id === id);
+  const filter = params.get("view") || "All";
+  const category = categories.includes(filter) ? filter : "All";
+  if (item) return <Detail key={item.id} item={item} />;
   return (
     <section className="wrap">
-      <div className="row" style={{ marginBottom: "1.5rem" }}>
-        <small>Shop</small>
-        <div style={{ display: "flex", gap: "0.75rem" }}>
-          <button
-            className={tab === "prints" ? "cta" : ""}
-            onClick={() => setTab("prints")}
-            style={tab !== "prints" ? { background: "transparent", border: "1px solid currentColor" } : {}}
+      <small>
+        <i /> Drop 01 &nbsp; / &nbsp; Preview collection
+      </small>
+      <h1>Shop</h1>
+      <div className="filters">
+        {categories.map((c) => (
+          <Link
+            key={c}
+            aria-current={c === category ? "page" : undefined}
+            href={"/shop/?view=" + encodeURIComponent(c)}
           >
-            Prints
-          </button>
-          <button
-            className={tab === "merch" ? "cta" : ""}
-            onClick={() => setTab("merch")}
-            style={tab !== "merch" ? { background: "transparent", border: "1px solid currentColor" } : {}}
-          >
-            Merch
-          </button>
-        </div>
+            {c}
+          </Link>
+        ))}
       </div>
-      {tab === "prints" ? (
-        <div className="product">
-          <div>
-            <a href={photo(i)} target="_blank" rel="noreferrer">
-              <img src={photo(i)} alt={f.alt} />
-            </a>
-            <div className="thumbs">
-              {frames.map((v, n) => (
-                <button
-                  key={n}
-                  aria-label={v.title}
-                  aria-pressed={i === n}
-                  onClick={() => set(n)}
-                >
-                  <img src={photo(n)} alt="" />
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
-            <small>
-              0{i + 1} / {f.tag}
-            </small>
-            <h1>{f.title}</h1>
-            <p>{f.copy}</p>
-            <p>Unframed matte print · White border</p>
+      <Cards
+        items={products.filter(
+          (p) => category === "All" || p.kind === category,
+        )}
+      />
+      <p>Concept merchandise · USD · Preview checkout only</p>
+    </section>
+  );
+}
+function Detail({ item }: { item: (typeof products)[number] }) {
+  const [variant, setVariant] = useState(0),
+    add = useContext(Add),
+    modal = useRef<HTMLDialogElement>(null);
+  const print = item.kind === "Prints";
+  return (
+    <section className="wrap">
+      <Link href="/shop/">← All products</Link>
+      <div className="product">
+        <button
+          className={"largeArt " + (print ? "framed" : "")}
+          aria-label="Enlarge artwork"
+          onClick={() => modal.current?.showModal()}
+        >
+          <Art item={item} />
+          <span>＋</span>
+        </button>
+        <div>
+          <small>{item.kind} &nbsp; / &nbsp; Drop 01</small>
+          <h1>{item.title}</h1>
+          <p>{item.copy}</p>
+          {item.variants.length > 1 ? (
             <label>
-              Print size
-              <select value={s} onChange={(e) => size(Number(e.target.value))}>
-                {sizes.map((v, n) => (
-                  <option key={v} value={n}>
-                    {v}
+              {print || item.kind === "Apparel" ? "Size" : "Scent"}
+              <select
+                value={variant}
+                onChange={(e) => setVariant(Number(e.target.value))}
+              >
+                {item.variants.map((s, i) => (
+                  <option value={i} key={s}>
+                    {s}
                   </option>
                 ))}
               </select>
             </label>
-            <button className="cta" onClick={() => add(i + "-" + s)}>
-              Add to bag · ${price(s)} ↗
-            </button>
-            <p>Demo store · USD · No real orders</p>
-          </div>
+          ) : (
+            <p>{item.variants[0]}</p>
+          )}
+          <button className="cta" onClick={() => add(item.id + ":" + variant)}>
+            Add to bag · ${total(item, variant)} ↗
+          </button>
+          <p>Preview only. No orders or payments.</p>
         </div>
-      ) : (
-        <div className="product">
-          <div>
-            <img src={item.photo} alt={item.alt} />
-            <div className="thumbs">
-              {merch.map((v, n) => (
-                <button
-                  key={n}
-                  aria-label={v.title}
-                  aria-pressed={m === n}
-                  onClick={() => setM(n)}
-                >
-                  <img src={v.photo} alt="" />
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
-            <small>{item.tag}</small>
-            <h1>{item.title}</h1>
-            <p>{item.copy}</p>
-            <button className="cta" onClick={() => add("m-" + m)}>
-              Add to bag · ${item.price} ↗
-            </button>
-            <p>Demo store · USD · No real orders</p>
-          </div>
-        </div>
-      )}
+      </div>
+      <dialog aria-label="Artwork preview" className="viewer" ref={modal}>
+        <button
+          className="x"
+          aria-label="Close preview"
+          onClick={() => modal.current?.close()}
+        >
+          ×
+        </button>
+        <Art item={item} />
+      </dialog>
+      <h2>More gear</h2>
+      <Cards
+        items={products
+          .filter((p) => p.id !== item.id)
+          .sort(
+            (a, b) =>
+              Number(b.kind === item.kind) - Number(a.kind === item.kind),
+          )
+          .slice(0, 4)}
+      />
     </section>
+  );
+}
+export default function Store() {
+  return (
+    <Suspense
+      fallback={
+        <section className="wrap">
+          <h1>Shop</h1>
+        </section>
+      }
+    >
+      <Shop />
+    </Suspense>
   );
 }
